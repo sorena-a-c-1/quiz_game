@@ -1,56 +1,66 @@
 from rich.console import Console
-from engine import Question
+from engine import Question , Match , ROUNDS , TIME_LIMITE ,RoundResult
+import time
 
 questions :list[tuple[str, list[str], str]] =[
     Question("The best CMS in the world?", ["A:wordPress", "B: joomla", "C: Drupal","D: Squarespace"],"A"),
     Question("what is the most popular CMS?",["A: wordpress","B: joomla","C: Drupal","D: Squarespa"],"A"),
     Question("What CMS is known for its user-friendly interface?",["A: Wordpress","B: Joomla","C: Drupal","D: Squarespa"],"D")
-    ]
-
-def show_result(score,total_correct):
-    print(f"yourr score is:{score}")
-    print(f"your total correct answer{total_correct}")
-
-def play_match():
-    score = 0
-    total_correct = 0
-    CORRECT_BUONS=10
-    PENALTI=3
-    for q in questions:
-        question = q.text
-        options = q.options
-        correct = q.correct
-        console.print(question,style="bold yellow")
-        for i, option in enumerate(options):
-            console.print(f"{option}\n",style="red")
-        user_answer: str = input("your answer (A/B/C/D): ".strip().upper())
-        if user_answer  == correct:
-            total_correct += 1
-            score += CORRECT_BUONS
-            console.print('Correct!,\n')
-        else:
-            score -= PENALTI
-            console.print(f"wrong! the correct answer is {correct}.\n ")
-    return score, total_correct
-
-
-
-
+]
 console=Console()
 
+name1 : str = input("نام بازیکن 1").strip()
+name2 : str = input("نام بازیکن 2").strip()
 
-while(True):
-    print("Welcome to the quiz game!")
-    print("1 : Play")
-    print("2 : Exit")
-    user_answer = input("Enter your choice (1/2): ").strip()
+match =Match(name1 , name2, questions)
 
-    if user_answer == "1":
-        score, total_correct=play_match()
-        show_result(score, total_correct)
-    elif user_answer=="2":
-        print("Exiting the quiz game. Goodbye! ")
-        break
-    else :
-        print("Invalid choice. please try again.")
-        continue
+def hand_over(player):
+    """"""
+    console.clear()
+    console.print(f"\n[bold magenta]نوبت {player} است.[/bold magenta]")
+    console.print("بازیکن قبلی لطفا نگاه نکند")
+    input("\nوقتی اماده بودی Enter را بزن")
+
+def ask(player , question,round_no):
+    console.clear()
+    console.print(f"[bold cyan] راند {round_no} از {ROUNDS} [/bold cyan]")
+    console.print(f"\n[bold yellow] نوبت {player} [/bold yellow] _ {TIME_LIMITE}")
+    Console.print(f"\n{question.text}")
+    for letter , option in zip("ABCD", question.options):
+        console.print(f"[bold]{letter}[/bold] {option}")
+
+    start:float = time.time()
+    choice: str=input("\n javab(A_D):")
+    elapsed: float=time.time()-start
+    return choice,elapsed
+
+
+def show_round_result(match,results,question):
+    """نتیجه راند + تابلوی امتیاز"""
+    console.clear()
+    console.print(f"[bold] نتیجه ی راند {match.round} [/bold]")
+    console.print(f"\n جواب درست :[bold green]{question.correct} {question.correct_text}[bold green]")    
+    for player in match.players:
+        result=result[player]
+        choice,elapsed=match.answer_of(player)
+
+        console.print(
+            f"{player}: {choice.strip().upper()} {result.status}"
+            f"({elapsed:.if}ثانیه)  [bold]+{result.points}[/bold]"
+        )
+
+
+while not match.is_over():
+    question: Question = match.start_round()
+
+    for index, player in enumerate(match.players):
+        if index == 1:
+            hand_over(player)
+        choice, elapsed =ask (player,question,match.round)
+        match.submit(player, choice , elapsed)
+
+
+    resultsm =match.resolve_round()
+    show_round_result(match,results,question)
+
+show_final(match)

@@ -46,7 +46,7 @@ class Match:
             raise ValueError("chang name")
         if len(questions)<round:
             raise ValueError("erro")
-        self._players:list:[str]= [player1,player2]
+        self._players:list[str]= [player1,player2]
         self._questions: list[Question]=list(questions)
         self._scores: dict[str,int] ={player1: 0,player2: 1}
         self._round: int = 0
