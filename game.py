@@ -1,9 +1,13 @@
 import time
-
+import logging
 from rich.console import Console
 
 from engine import Match, Question, RoundResult, ROUNDS, TIME_LIMIT
 from storage import QuestionBank, ScoreBoard
+
+
+logging.basicConfig(filename='myapp.log', level=logging.INFO,format='%(asctime)s -%(levelname)s - %(message)s')
+logger  = logging.getLogger("Game App")
 
 console = Console()
 
@@ -25,6 +29,7 @@ def ask(player: str, question: Question, round_no: int) -> tuple[str, float]:
 
 def hand_over(player: str) -> None:
     """صفحه را پاک می‌کند تا نفر دوم جواب نفر اول را نبیند."""
+    logger.info("clear")
     console.clear()
     console.print(f"\n[bold magenta]نوبت {player} است.[/bold magenta]")
     console.print("بازیکن قبلی لطفاً نگاه نکند 🙈")
@@ -99,7 +104,7 @@ console.print()
 
 name1: str = input("نام بازیکن اول: ").strip()
 name2: str = input("نام بازیکن دوم: ").strip()
-
+logger.info("start")
 match = Match(name1, name2, bank.pick(ROUNDS))     # ۵ سؤال تصادفی
 while not match.is_over():
     question = match.start_round()
@@ -120,4 +125,6 @@ board.record(
     match.players[0], match.score_of(match.players[0]),
     match.players[1], match.score_of(match.players[1]),
 )
+
+
 show_leaderboard(board)

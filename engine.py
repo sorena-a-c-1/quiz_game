@@ -1,3 +1,6 @@
+import logging
+
+
 class Question:
     def __init__(self,text,options,correct):
 
