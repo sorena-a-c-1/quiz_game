@@ -1,11 +1,17 @@
 import json
 import random
 from pathlib import Path
+import sys
 
 from engine import Question, ROUNDS
 
-QUESTIONS_PATH = "questions.json"
-LEADERBOARD_PATH = "leaderboard.json"
+def app_dir():
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).parent
+    return Path(__file__).parent
+
+QUESTIONS_PATH = app_dir() / "questions.json"
+LEADERBOARD_PATH = app_dir() / "leaderboard.json"
 
 class QuestionBank:
     def __init__(self, path: str = QUESTIONS_PATH) -> None:
